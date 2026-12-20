@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>MLSys 课程</title>
+<script>(function(){try{var u=JSON.parse(localStorage.getItem('mlsys4-ui')||'{}'),t=u.theme||'auto';
+if(t==='auto')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<style>
+:root{--ink:#191b1f;--mute:#69707a;--faint:#9aa0a9;--bg:#fafaf7;--card:#ffffff;--soft:#f4f3ef;--line:#e5e2db;--line2:#d2cec5;
+--ac:#2f55d4;--acbg:#edf1fd;--ac2:#1e3fae;--bad:#c22d55;--badbg:#fdedf1;
+--shadow2:0 2px 6px rgba(20,20,25,.07),0 14px 36px rgba(20,20,25,.12);--r1:6px;--r2:9px;--r3:13px;
+--fsans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+--fmono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;color-scheme:light}
+html[data-theme=dark]{--ink:#e9ebee;--mute:#959ba6;--faint:#6d7480;--bg:#0f1115;--card:#181b21;--soft:#1c1f26;--line:#272b33;--line2:#373c47;
+--ac:#86a6ff;--acbg:#151d31;--ac2:#a9c0ff;--bad:#ff7d9d;--badbg:#2c1420;
+--shadow2:0 2px 8px rgba(0,0,0,.4),0 14px 38px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--fsans);-webkit-font-smoothing:antialiased;
+display:flex;align-items:center;justify-content:center;padding:24px 16px}
+[hidden]{display:none!important}
+.box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--shadow2);padding:30px 28px 26px}
+.logo{color:#fff;background:var(--ac);font:700 13px var(--fmono);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-style:normal}
+h1{font-size:21px;font-weight:650;margin:14px 0 2px;letter-spacing:.01em}
+.sub{color:var(--mute);margin:0 0 20px;font-size:14px}
+label.f{display:block;margin:0 0 14px}
+label.f span{display:block;font-size:13px;color:var(--mute);margin:0 0 5px}
+input[type=text],input[type=password]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r2);padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acbg)}
+label.ck{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);margin:2px 0 18px;cursor:pointer;user-select:none}
+label.ck input{width:16px;height:16px;margin:0;accent-color:var(--ac)}
+button{font:inherit;cursor:pointer;border:none;border-radius:var(--r2)}
+.pri{width:100%;background:var(--ac);color:#fff;font-weight:600;padding:10px 14px;transition:background .15s,opacity .15s}
+html[data-theme=dark] .pri{color:#0f1115}
+.pri:hover{background:var(--ac2)}
+.pri:disabled{opacity:.6;cursor:default}
+.msg{min-height:1.5em;margin:14px 0 0;font-size:13.5px;color:var(--mute);text-align:center}
+.msg:empty{display:none}
+.msg.bad{color:var(--bad)}
+.msg.busy::before{content:"";display:inline-block;width:12px;height:12px;margin:0 8px -1px 0;border:2px solid var(--line2);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.retry{display:block;margin:10px auto 0;background:var(--soft);color:var(--ink);border:1px solid var(--line2);padding:6px 18px;font-size:14px}
+.retry:hover{border-color:var(--ac);color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (max-width:420px){body{align-items:flex-start;padding-top:12vh}.box{padding:26px 20px 22px}}
+</style>
+</head>
+<body>
+<main class="box">
+  <i class="logo">ML</i>
+  <h1>MLSys 课程</h1>
+  <p class="sub">输入账号和密码进入</p>
+  <noscript><p class="msg bad">需要开启 JavaScript 才能打开这个网站。</p></noscript>
+  <form id="f" autocomplete="on" hidden>
+    <label class="f"><span>账号</span><input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label class="f"><span>密码</span><input id="p" name="password" type="password" autocomplete="current-password" required></label>
+    <label class="ck"><input id="keep" type="checkbox" checked>在这台设备上保持登录</label>
+    <button class="pri" id="go" type="submit">进入</button>
+  </form>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <button class="retry" id="retry" type="button" hidden>重试</button>
+</main>
+<script>
+(function(){
+'use strict';
+/* 加密格式 v1，与 src/deploy/lib.js 一一对应：
+   文件 = iv(12) || 密文 || 标签(16)，AES-256-GCM，AAD = utf8(逻辑路径)；网页主体的逻辑路径是 'app'，明文是 gzip 后的 JSON。
+   auth.json：KEK = PBKDF2-SHA256(utf8(NFKC(账号).trim().toLowerCase() + '\n' + NFKC(密码)), salt, iter)，
+   wrap = AES-256-GCM(KEK, iv, AAD = 'mlsys-site/cek/v1', CEK) 的 密文(32) || 标签(16)。 */
+var TE=window.TextEncoder?new TextEncoder():null;
+var WRAP_AAD='mlsys-site/cek/v1', APP='app', DBN='mlsys-site', ST='kv', KID='cek';
+var FAILT='图片加载失败，点击重试';
+var el=function(id){return document.getElementById(id)};
+var form=el('f'),inU=el('u'),inP=el('p'),inK=el('keep'),btn=el('go'),msgEl=el('msg'),retryEl=el('retry');
+var retryFn=null;
+
+function say(t,cls){msgEl.textContent=t||'';msgEl.className='msg'+(cls?' '+cls:'')}
+function showForm(){form.hidden=false;retryEl.hidden=true;btn.disabled=false;(inU.value?inP:inU).focus()}
+function busy(t){form.hidden=true;retryEl.hidden=true;say(t,'busy')}
+function netFail(fn){say('网络出了问题，请重试','bad');retryFn=fn;retryEl.hidden=false;retryEl.focus()}
+retryEl.addEventListener('click',function(){var f=retryFn;retryFn=null;retryEl.hidden=true;if(f)f()});
+
+function err(kind){var e=new Error(kind);e.kind=kind;return e}
+function b64(s){var b=atob(String(s)),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function getBuf(url,opt){var r;try{r=await fetch(url,opt)}catch(e){throw err('net')}
+  if(!r.ok)throw err('net');try{return await r.arrayBuffer()}catch(e){throw err('net')}}
+/* 解密一个文件：前 12 字节 iv，其余是 密文||标签；解不开抛 kind='auth' */
+async function dec(key,path,buf){var u=new Uint8Array(buf);if(u.length<28)throw err('auth');
+  try{return await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12),additionalData:TE.encode(path),tagLength:128},key,u.subarray(12))}
+  catch(e){throw err('auth')}}
+
+/* ---------- IndexedDB：记住不可导出的 CryptoKey；不可用时一律当作没有 ---------- */
+function db(){return new Promise(function(res,rej){var r;try{r=indexedDB.open(DBN,1)}catch(e){return rej(e)}
+  r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){res(r.result)};
+  r.onerror=function(){rej(r.error)};r.onblocked=function(){rej(new Error('blocked'))}})}
+function kv(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t,q;
+  try{t=d.transaction(ST,mode);q=fn(t.objectStore(ST))}catch(e){d.close();return rej(e)}
+  t.oncomplete=function(){d.close();res(q&&q.result)};t.onerror=t.onabort=function(){d.close();rej(t.error)}})})}
+function kvGet(){return kv('readonly',function(s){return s.get(KID)}).then(function(v){return v instanceof CryptoKey?v:null},function(){return null})}
+function kvSet(k){return kv('readwrite',function(s){return s.put(k,KID)}).catch(function(){})}
+function kvDel(){return kv('readwrite',function(s){return s.delete(KID)}).catch(function(){})}
+/* 个别浏览器的隐私模式下 IndexedDB 会一直不回调：等待都设上限，超时当作没有 */
+function soon(p){return Promise.race([p,new Promise(function(res){setTimeout(function(){res(null)},2500)})])}
+
+/* ---------- 登录：逐个账号试解包 ---------- */
+async function unlock(user,pass){
+  var buf=await getBuf('auth.json',{cache:'no-cache'}),a;
+  try{a=JSON.parse(new TextDecoder().decode(buf))}catch(e){throw err('net')}
+  if(!a||a.v!==1||a.kdf!=='PBKDF2-SHA256'||!(a.iter>0)||!Array.isArray(a.users))throw err('net');
+  var sec=TE.encode(user.normalize('NFKC').trim().toLowerCase()+'\n'+pass.normalize('NFKC'));
+  var base=await crypto.subtle.importKey('raw',sec,'PBKDF2',false,['deriveKey']);sec.fill(0);
+  for(var i=0;i<a.users.length;i++){var x=a.users[i],raw=null;
+    try{var salt=b64(x.salt),iv=b64(x.iv),w=b64(x.wrap);if(salt.length!==16||iv.length!==12||w.length!==48)continue;
+      var kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:a.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+      raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv,additionalData:TE.encode(WRAP_AAD),tagLength:128},kek,w));
+      if(raw.length!==32)continue;
+      return await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+    }catch(e){}finally{if(raw)raw.fill(0)}}
+  return null}
+async function doLogin(){
+  var user=inU.value,pass=inP.value;
+  if(!user.normalize('NFKC').trim()||!pass){say('账号或密码不对','bad');(user.trim()?inP:inU).focus();return}
+  btn.disabled=true;busy('正在验证…');
+  var key;
+  try{key=await unlock(user,pass)}catch(e){form.hidden=false;btn.disabled=false;netFail(doLogin);return}
+  if(!key){form.hidden=false;btn.disabled=false;say('账号或密码不对','bad');inP.value='';inP.focus();return}
+  inP.value='';
+  if(inK.checked)await soon(kvSet(key));
+  enter(key,false)}
+form.addEventListener('submit',function(e){e.preventDefault();if(!btn.disabled)doLogin()});
+
+/* ---------- 加载网页主体 ---------- */
+async function loadApp(key){
+  var buf=await getBuf(APP+'.enc',{cache:'no-cache'});
+  var plain=await dec(key,APP,buf),p;
+  try{var s=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
+    p=JSON.parse(await new Response(s).text())}catch(e){throw err('net')}
+  if(!p||p.v!==1||typeof p.html!=='string')throw err('net');
+  return p}
+async function enter(key,fromStore){
+  busy('正在加载课程内容…');
+  var p;
+  try{p=await loadApp(key)}
+  catch(e){
+    if(e.kind==='auth'&&fromStore){await soon(kvDel());say('');showForm();return}   // 记住的密钥已经换掉
+    netFail(function(){enter(key,fromStore)});return}
+  start(p,key)}
+
+/* ---------- 主体网页里用的接口：图片解密、占位、退出登录 ---------- */
+function start(p,KEY){
+  var dims=p.dims||{},cache=new Map(),ready=new Set();
+  function ph(path){var m=/^slides\/([^\/]+)\/([pt])-(\d{3})\.jpg$/.exec(String(path)),wh=null,d;
+    if(m&&(d=dims[m[1]]))wh=(d.x&&d.x[m[2]+'-'+m[3]])||d[m[2]]||null;
+    var w=wh&&wh[0]>0?Math.round(wh[0]):1600,h=wh&&wh[1]>0?Math.round(wh[1]):900;
+    return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='"+w+"' height='"+h+"'%3E%3C/svg%3E"}
+  function blobURL(path){
+    var pr=cache.get(path);
+    if(pr){cache.delete(path);cache.set(path,pr);return pr}   // 命中时挪到最后（最近使用）
+    pr=getBuf(path+'.enc').then(function(b){return dec(KEY,path,b)})
+      .then(function(plain){var u=URL.createObjectURL(new Blob([plain],{type:'image/jpeg'}));if(cache.get(path)===pr)ready.add(path);return u});
+    cache.set(path,pr);
+    pr.catch(function(){if(cache.get(path)===pr)cache.delete(path)});
+    if(path.indexOf('/p-')>=0){var big=[];cache.forEach(function(v,k){if(k.indexOf('/p-')>=0)big.push(k)});
+      for(var i=0;i<big.length-300;i++){var k=big[i],old=cache.get(k);cache.delete(k);ready.delete(k);
+        old.then(function(u){URL.revokeObjectURL(u)},function(){})}}
+    return pr}
+  function attempt(img,path,n){
+    blobURL(path).then(function(u){if(img._enc!==path)return;img.src=u;img.removeAttribute('data-enc');img.classList.remove('enc-fail');
+        if(img.getAttribute('title')===FAILT)img.removeAttribute('title')},
+      function(){if(img._enc!==path)return;
+        if(n<3)setTimeout(function(){if(img._enc===path)attempt(img,path,n+1)},1500);else failed(img,path)})}
+  function failed(img,path){img.classList.add('enc-fail');img.setAttribute('title',FAILT);
+    var h=function(e){e.preventDefault();e.stopPropagation();img.removeEventListener('click',h,true);
+      if(img._enc!==path)return;img.classList.remove('enc-fail');img.removeAttribute('title');attempt(img,path,0)};
+    img.addEventListener('click',h,true)}
+  function show(img,path){if(!img)return;path=String(path);img._enc=path;img.classList.remove('enc-fail');
+    if(!ready.has(path))img.src=ph(path);
+    attempt(img,path,0)}
+  function warm(path){blobURL(String(path)).catch(function(){})}
+  function logout(){soon(kvDel()).then(function(){location.reload()})}
+  window.MLSYS_HOST={v:1,static:true,built:p.built,ph:ph,show:show,warm:warm,logout:logout};
+
+  document.open();document.write(p.html);document.close();
+
+  /* 图片观察器：新出现的 img[data-enc] 进入视口附近时再解密显示 */
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var img=e.target;io.unobserve(img);
+    var path=img.getAttribute('data-enc');if(path)show(img,path)})},{rootMargin:'800px 0px'});
+  var each=function(n,fn){if(n.nodeType!==1)return;if(n.matches('img[data-enc]'))fn(n);n.querySelectorAll('img[data-enc]').forEach(fn)};
+  var add=function(i){io.observe(i)},drop=function(i){io.unobserve(i)};
+  new MutationObserver(function(ms){ms.forEach(function(m){m.removedNodes.forEach(function(n){each(n,drop)});m.addedNodes.forEach(function(n){each(n,add)})})})
+    .observe(document,{childList:true,subtree:true});
+  document.querySelectorAll('img[data-enc]').forEach(add)}
+
+/* ---------- 启动 ---------- */
+async function boot(){
+  if(location.protocol==='file:'){say('请通过网址访问，不能直接双击打开这个文件。','bad');return}
+  if(!(window.crypto&&crypto.subtle&&typeof DecompressionStream==='function'&&TE&&window.Blob&&Blob.prototype.stream)){
+    say('这个浏览器版本太旧或不是 https 访问，无法解密。请用新版 Chrome、Edge、Safari 或 Firefox 打开。','bad');return}
+  var k=window.indexedDB?await soon(kvGet()):null;
+  if(k)enter(k,true);else showForm()}
+boot();
+})();
+</script>
+</body>
+</html>
